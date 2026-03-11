@@ -1,0 +1,21 @@
+# Silent Alert: Advancing Women's Security AI
+# Requirements for running the Streamlit application
+
+# Core dependencies
+streamlit==1.28.1
+streamlit-geolocation==0.0.3
+
+# Computer Vision
+opencv-python==4.8.0.74
+mediapipe==0.10.0
+
+# Machine Learning & Deep Learning
+tensorflow==2.13.0
+numpy==1.24.3
+keras==2.13.1
+
+# SMS & Communications
+twilio==8.10.0
+
+# Additional utilities
+python-dateutil==2.8.2
