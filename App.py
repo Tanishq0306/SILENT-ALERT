@@ -10,6 +10,7 @@ Author: Silent Alert Team
 Version: 1.0
 """
 
+import os
 import cv2
 import mediapipe as mp
 import numpy as np
@@ -18,6 +19,10 @@ import streamlit as st
 from twilio.rest import Client
 from datetime import datetime
 from streamlit_geolocation import streamlit_geolocation
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 # Initialize timestamp for alert logging
 current_timestamp = datetime.now()
@@ -290,20 +295,36 @@ def alert_message_on():
         and configured phone numbers (from_number, to_number)
     """
 
-    account_sid = 'REDACTED'
-    auth_token = 'REDACTED'
-    client = Client(account_sid, auth_token)
-    message = client.messages.create(
-        from_='+12185683856',
-        body=f"""\nð¨ **Rescue Alert** ð¨\n
-            \nDate & Time: {st.session_state.current_datetime}\n
-            \nLocation: https://www.google.com/maps?q={st.session_state.latitude} , {st.session_state.longitude}\n
-            \nThank you.\n
-            """,
-        to='+918178276308')
-
-    print(message.sid)
-    return f'Alert successfully sent : {sent_cnt}'
+    account_sid = os.getenv('TWILIO_ACCOUNT_SID')
+    auth_token = os.getenv('TWILIO_AUTH_TOKEN')
+    from_phone = os.getenv('TWILIO_FROM_PHONE')
+    to_phone = os.getenv('TWILIO_TO_PHONE')
+    
+    # Validate credentials are set
+    if not all([account_sid, auth_token, from_phone, to_phone]):
+        st.error("❌ Twilio credentials not configured. Please check your .env file.")
+        return "Error: Missing Twilio credentials"
+    
+    sent_cnt = st.session_state.rescue_cnt
+    
+    try:
+        client = Client(account_sid, auth_token)
+        message = client.messages.create(
+            from_=from_phone,
+            body=f"""\nð¨ **Rescue Alert** ð¨\n
+                \nDate & Time: {st.session_state.current_datetime}\n
+                \nLocation: https://www.google.com/maps?q={st.session_state.latitude} , {st.session_state.longitude}\n
+                \nThank you.\n
+                """,
+            to=to_phone)
+        
+        print(f"Alert sent successfully - Message SID: {message.sid}")
+        return f'Alert successfully sent : {sent_cnt}'
+    
+    except Exception as e:
+        st.error(f"❌ Error sending alert: {str(e)}")
+        print(f"Error sending Twilio message: {str(e)}")
+        return f"Error sending alert: {str(e)}"
 
 def alert_message_off():
     """

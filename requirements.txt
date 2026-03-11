@@ -17,5 +17,8 @@ keras==2.13.1
 # SMS & Communications
 twilio==8.10.0
 
+# Environment variables
+python-dotenv==1.0.0
+
 # Additional utilities
 python-dateutil==2.8.2
